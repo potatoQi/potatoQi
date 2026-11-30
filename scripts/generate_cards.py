@@ -15,7 +15,7 @@ from PIL import ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "assets" / "cards"
-REPOS = ["LiberCoders/FeatureBench", "potatoQi/HarborStar", "potatoQi/LumaRing"]
+REPOS = ["LiberCoders/FeatureBench", "LiberCoders/Maco-RL", "potatoQi/HarborStar", "potatoQi/LumaRing"]
 WIDTH = 480
 PADDING = 24
 DESCRIPTION_SIZE = 15
