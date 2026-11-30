@@ -15,7 +15,10 @@ from PIL import ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "assets" / "cards"
-REPOS = ["LiberCoders/FeatureBench", "LiberCoders/Maco-RL", "potatoQi/HarborStar", "potatoQi/LumaRing"]
+CARD_ROWS = [
+    ("LiberCoders/FeatureBench", "LiberCoders/Maco-RL"),
+    ("potatoQi/HarborStar", "potatoQi/LumaRing"),
+]
 WIDTH = 480
 PADDING = 24
 DESCRIPTION_SIZE = 15
@@ -85,14 +88,11 @@ def icon(kind, x, y, color):
             f'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{shapes[kind]}</g>')
 
 
-def render(data, theme):
+def render(data, theme, lines, row_line_count):
     colors = THEMES[theme]
-    face = font(DESCRIPTION_SIZE)
     stats_face = font(STATS_SIZE)
-    # A small margin allows for platform font-rendering differences.
-    lines = wrap(data.get("description") or "", face, WIDTH - 2 * PADDING - 8)
     baseline = 64
-    stats_y = baseline + (len(lines) - 1) * LINE_HEIGHT + 38
+    stats_y = baseline + (row_line_count - 1) * LINE_HEIGHT + 38
     height = stats_y + 22
     title = html.escape(data["name"])
     description = html.escape(data.get("description") or "")
@@ -129,10 +129,17 @@ def render(data, theme):
 def main():
     # Fetch and render everything first; failures leave existing cards intact.
     results = {}
-    for repo in REPOS:
-        data = fetch(repo)
-        for theme in THEMES:
-            results[f"{data['name']}-{theme}.svg"] = render(data, theme)
+    face = font(DESCRIPTION_SIZE)
+    for row in CARD_ROWS:
+        cards = []
+        for repo in row:
+            data = fetch(repo)
+            lines = wrap(data.get("description") or "", face, WIDTH - 2 * PADDING - 8)
+            cards.append((data, lines))
+        row_line_count = max(len(lines) for _, lines in cards)
+        for data, lines in cards:
+            for theme in THEMES:
+                results[f"{data['name']}-{theme}.svg"] = render(data, theme, lines, row_line_count)
     OUTPUT.mkdir(parents=True, exist_ok=True)
     for name, contents in results.items():
         (OUTPUT / name).write_text(contents, encoding="utf-8")
